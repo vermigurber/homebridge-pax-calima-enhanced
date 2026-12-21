@@ -1,0 +1,263 @@
+{
+  "pluginAlias": "homebridge-pax-calima-enhanced.PaxCalima",
+  "pluginType": "platform",
+  "singular": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Plugin name",
+        "type": "string",
+        "default": "SvaraHome"
+      },
+      "fans": {
+        "title": "Your fans",
+        "description": "Add each fan with its own Bluetooth address and PIN. Find these in the official app. Each entry must identify one fan.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Fan name",
+              "type": "string",
+              "placeholder": "Bathroom Fan"
+            },
+            "mac": {
+              "title": "Bluetooth address",
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$",
+              "placeholder": "58:2b:db:12:34:56"
+            },
+            "pin": {
+              "title": "Fan PIN",
+              "type": "string",
+              "pattern": "^(?:[0-9]{6}|[0-9]{8})$",
+              "description": "Enter this fan\u2019s six- or eight-digit PIN, including any leading zeroes. The PIN is stored in your Homebridge configuration.",
+              "secret": true
+            },
+            "maxManualRpm": {
+              "title": "Maximum requested speed for this fan (RPM)",
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 2500,
+              "multipleOf": 25,
+              "placeholder": "2400",
+              "description": "Optional. Caps temporary Boost requests. Defaults to 2400 RPM. Some fans enter Pause when they reject a higher target."
+            },
+            "baselineVentilation": {
+              "title": "Baseline ventilation",
+              "type": "object",
+              "description": "Optional. Set both baseline speeds and their verified light and humidity references, or leave all four fields blank.",
+              "properties": {
+                "awayRpm": {
+                  "type": "integer",
+                  "minimum": 25,
+                  "maximum": 2500,
+                  "multipleOf": 25,
+                  "title": "Standard baseline (RPM)",
+                  "description": "Used when PAX - Higher baseline is off. Enter a target in steps of 25 RPM."
+                },
+                "homeRpm": {
+                  "type": "integer",
+                  "minimum": 25,
+                  "maximum": 2500,
+                  "multipleOf": 25,
+                  "title": "Higher baseline (RPM)",
+                  "description": "Used when PAX - Higher baseline is on. Enter a value greater than Standard baseline, in steps of 25 RPM."
+                },
+                "expectedLightRpm": {
+                  "title": "Verified light preset (RPM)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2500,
+                  "description": "Enter the existing light preset measured over Bluetooth. This is checked before any baseline write."
+                },
+                "expectedHumidityRpm": {
+                  "title": "Verified humidity preset (RPM)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2500,
+                  "description": "Enter the existing humidity preset measured over Bluetooth. This is checked before any baseline write."
+                }
+              },
+              "dependencies": {
+                "awayRpm": [
+                  "homeRpm",
+                  "expectedLightRpm",
+                  "expectedHumidityRpm"
+                ],
+                "homeRpm": [
+                  "awayRpm",
+                  "expectedLightRpm",
+                  "expectedHumidityRpm"
+                ],
+                "expectedLightRpm": [
+                  "awayRpm",
+                  "homeRpm",
+                  "expectedHumidityRpm"
+                ],
+                "expectedHumidityRpm": [
+                  "awayRpm",
+                  "homeRpm",
+                  "expectedLightRpm"
+                ]
+              }
+            }
+          },
+          "required": [
+            "mac",
+            "pin"
+          ]
+        }
+      },
+      "showBoostSwitch": {
+        "title": "Show PAX - Boost in Apple Home",
+        "type": "boolean",
+        "default": true,
+        "description": "Start a timed boost. Turn PAX - Boost off, or turn the main Fan on, to return to automatic ventilation."
+      },
+      "boostMinutes": {
+        "title": "Boost duration (minutes)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 10
+      },
+      "boostRpm": {
+        "title": "Boost speed (RPM)",
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 2500,
+        "multipleOf": 25,
+        "default": 2000,
+        "description": "Target for the timed PAX - Boost switch, in steps of 25 RPM. The fan speed reading shows measured rotation."
+      },
+      "showPauseSwitch": {
+        "title": "Show Pause Fan in Apple Home",
+        "type": "boolean",
+        "default": false,
+        "description": "Optional separate pause switch. The main Fan already pauses temporarily when turned off. Turn Fan on to return to automatic ventilation. Existing explicitly enabled Pause switches remain enabled."
+      },
+      "pauseMinutes": {
+        "title": "Pause duration (minutes)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 10,
+        "description": "Turning the main Fan off starts this timed pause, even when Pause Fan is hidden. The fan resumes automatically when its own timer ends."
+      },
+      "silentHoursStart": {
+        "title": "Quiet hours start",
+        "type": "string",
+        "placeholder": "22:00",
+        "description": "Optional. Use 24-hour time, such as 22:00. Set both times. A changed schedule is saved to the fan once; later app edits are respected."
+      },
+      "silentHoursEnd": {
+        "title": "Quiet hours end",
+        "type": "string",
+        "placeholder": "06:00",
+        "description": "Use 24-hour time, such as 06:00. Leave both fields blank to retain the fan\u2019s existing schedule."
+      },
+      "showSilentSwitch": {
+        "title": "Show Silent Hours in Apple Home",
+        "type": "boolean",
+        "default": false,
+        "description": "Enable or disable the fan\u2019s saved quiet-hours schedule. This preserves its times; it does not start an immediate pause."
+      },
+      "pollIntervalSeconds": {
+        "title": "Poll interval (seconds)",
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 300,
+        "default": 60,
+        "description": "Interval between regular Bluetooth status checks. Commands verify state separately."
+      },
+      "logCommandTiming": {
+        "title": "Log command timing",
+        "type": "boolean",
+        "default": false,
+        "description": "Log the timing of Boost, Pause and return-to-automatic commands for troubleshooting."
+      },
+      "bluetoothBackend": {
+        "title": "Bluetooth backend",
+        "description": "On Linux, use BlueZ if the built-in adapter works through BlueZ but the default backend fails. BlueZ requires dbus-next in the Homebridge installation.",
+        "type": "string",
+        "default": "default",
+        "oneOf": [
+          {
+            "title": "Default",
+            "enum": [
+              "default"
+            ]
+          },
+          {
+            "title": "BlueZ (Linux)",
+            "enum": [
+              "bluez"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "fans"
+    ]
+  },
+  "layout": [
+    {
+      "type": "section",
+      "title": "Your fans",
+      "items": [
+        {
+          "key": "fans",
+          "type": "array",
+          "buttonText": "Add another fan",
+          "items": [
+            "fans[].name",
+            "fans[].mac",
+            "fans[].pin",
+            "fans[].maxManualRpm",
+            {
+              "type": "fieldset",
+              "title": "Baseline ventilation",
+              "expandable": true,
+              "expanded": true,
+              "items": [
+                "fans[].baselineVentilation.awayRpm",
+                "fans[].baselineVentilation.homeRpm",
+                "fans[].baselineVentilation.expectedLightRpm",
+                "fans[].baselineVentilation.expectedHumidityRpm"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "Fan controls",
+      "items": [
+        "pollIntervalSeconds",
+        "bluetoothBackend",
+        "showBoostSwitch",
+        "boostMinutes",
+        "boostRpm",
+        "showPauseSwitch",
+        "pauseMinutes",
+        "logCommandTiming"
+      ]
+    },
+    {
+      "type": "section",
+      "title": "Quiet hours",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "silentHoursStart",
+        "silentHoursEnd",
+        "showSilentSwitch"
+      ]
+    }
+  ],
+  "$comment": "Modified for homebridge-pax-calima-enhanced from upstream v2.5.2."
+}

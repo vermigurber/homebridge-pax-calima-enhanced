@@ -1,0 +1,66 @@
+{
+  "name": "homebridge-pax-calima-enhanced",
+  "displayName": "PAX Calima Enhanced",
+  "version": "0.1.9",
+  "description": "Local Homebridge control for Pax Calima and Vent-Axia Svara fans, forked from SvaraHome v2.5.2.",
+  "main": "index.js",
+  "keywords": [
+    "homebridge-plugin",
+    "pax",
+    "calima",
+    "vent-axia",
+    "svara",
+    "ble",
+    "bluetooth",
+    "fan",
+    "extractor",
+    "bathroom",
+    "supports-hap",
+    "svarahome"
+  ],
+  "engines": {
+    "homebridge": "^1.8.0 || ^2.0.0",
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check lib/accessory.js && node --check lib/platform.js && node --check lib/protocol.js && node --check lib/transport.js && node --check lib/bluez.js",
+    "audit:release": "npm audit --audit-level=high && npm audit --omit=dev --audit-level=high",
+    "check:native": "node scripts/check-native.cjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "homebridge": "2.4.0",
+    "homebridge1": "npm:homebridge@^1.11.4"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "config.schema.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "scripts/check-native.cjs",
+    "MIGRATION.md"
+  ],
+  "dependencies": {
+    "@stoprocent/noble": "2.8.0"
+  },
+  "upstream": "SvaraHome v2.5.2 by Kernowek Consulting (modified for this fork).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vermigurber/homebridge-pax-calima-enhanced.git"
+  },
+  "homepage": "https://github.com/vermigurber/homebridge-pax-calima-enhanced#readme",
+  "bugs": {
+    "url": "https://github.com/vermigurber/homebridge-pax-calima-enhanced/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "overrides": {
+    "semver": "7.8.6"
+  }
+}

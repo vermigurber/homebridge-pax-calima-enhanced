@@ -1,0 +1,12 @@
+PAX Calima Enhanced
+
+Based on SvaraHome (homebridge-pax-calima) v2.5.2 by Kernowek Consulting
+and its contributors, released under the Apache License, Version 2.0.
+Upstream: https://github.com/KernowekConsulting/homebridge-pax-calima/tree/v2.5.2
+Upstream attribution and the original LICENSE are retained.
+
+This fork modifies plugin registration, HomeKit controls, scheduling,
+Bluetooth command handling and supported configuration options.
+
+Pax Calima baseline protocol reference: PatrickE94 and pycalima contributors.
+https://github.com/PatrickE94/pycalima/tree/33ead33a1b78a94bd36418f935d8e8f7e8294a7e
